@@ -27,3 +27,11 @@ div {
 .revert {
   transition: 200ms transform;
 }
+
+.revert-short {
+  transition: .2s transform;
+}
+
+.revert-easing {
+  transition: ease-in .2s transform, -1s linear filter;
+}
