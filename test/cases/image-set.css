@@ -5,3 +5,11 @@ a {
 h1 {
   background-image: image-set('foo@1x.png' 1x, "foo@2x.png" 2x);
 }
+
+h2 {
+  background-image: image-set('foo@0.5x.png' .5x, "foo@1.5x.png" 1.5x, "foo@1.25.png" 1.25dppx);
+}
+
+h3 {
+  background-image: image-set("foo.avif" type("image/avif") 1x, 'foo.webp' 1.5x type('image/webp'));
+}

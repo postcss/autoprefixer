@@ -7,3 +7,13 @@ h1 {
   background-image: -webkit-image-set(url('foo@1x.png') 1x, url("foo@2x.png") 2x);
   background-image: image-set('foo@1x.png' 1x, "foo@2x.png" 2x);
 }
+
+h2 {
+  background-image: -webkit-image-set(url('foo@0.5x.png') .5x, url("foo@1.5x.png") 1.5x, url("foo@1.25.png") 1.25dppx);
+  background-image: image-set('foo@0.5x.png' .5x, "foo@1.5x.png" 1.5x, "foo@1.25.png" 1.25dppx);
+}
+
+h3 {
+  background-image: -webkit-image-set(url("foo.avif") type("image/avif") 1x, url('foo.webp') 1.5x type('image/webp'));
+  background-image: image-set("foo.avif" type("image/avif") 1x, 'foo.webp' 1.5x type('image/webp'));
+}
