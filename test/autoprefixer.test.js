@@ -1056,6 +1056,38 @@ test('supports image-set()', () => {
   check('image-set')
 })
 
+test('prefixes display flex and grid values regardless of case', () => {
+  let plugin = autoprefixer({
+    grid: 'autoplace',
+    overrideBrowserslist: ['Chrome 20', 'Firefox 20', 'IE 10']
+  })
+  let css =
+    'a { display: FLEX } b { display: Inline-Flex } ' +
+    'c { display: GRID } d { display: Inline-Grid }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: -webkit-box; display: -moz-box; display: -ms-flexbox; ' +
+      'display: FLEX } ' +
+      'b { display: -webkit-inline-box; display: -moz-inline-box; ' +
+      'display: -ms-inline-flexbox; display: Inline-Flex } ' +
+      'c { display: -ms-GRID; display: GRID } ' +
+      'd { display: -ms-Inline-Grid; display: Inline-Grid }'
+  )
+})
+
+test('removes outdated display values before an uppercase value', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  let css =
+    'a { display: -webkit-box; display: -ms-flexbox; display: FLEX } ' +
+    'b { display: -ms-grid; display: GRID }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: FLEX } b { display: GRID }'
+  )
+})
+
 test('prefixes image-set functions regardless of case on repeated calls', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Safari 9'] })
 
