@@ -6,3 +6,8 @@ a {
 b {
   background-clip: content-box;
 }
+
+h1 {
+  -webkit-background-clip: text, border-box;
+          background-clip: text, border-box;
+}
