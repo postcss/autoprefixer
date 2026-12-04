@@ -1056,6 +1056,50 @@ test('supports image-set()', () => {
   check('image-set')
 })
 
+test('prefixes transition properties regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['Chrome 20', 'Safari 6', 'Opera 12']
+  })
+  let css =
+    'a { transition: TRANSFORM 1s } ' +
+    'b { transition: 1s Transform } ' +
+    'c { transition-property: TRANSFORM; transition-duration: 1s, 2s }'
+
+  let result = postcss([plugin]).process(css, { from: undefined })
+  equal(
+    result.css,
+    'a { -webkit-transition: -webkit-transform 1s; ' +
+      'transition: -webkit-transform 1s; ' +
+      '-o-transition: -o-transform 1s; ' +
+      'transition: TRANSFORM 1s; ' +
+      'transition: TRANSFORM 1s, -webkit-transform 1s, -o-transform 1s } ' +
+      'b { -webkit-transition: 1s -webkit-transform; ' +
+      'transition: 1s -webkit-transform; ' +
+      '-o-transition: 1s -o-transform; ' +
+      'transition: 1s Transform; ' +
+      'transition: 1s Transform, 1s -webkit-transform, 1s -o-transform } ' +
+      'c { -webkit-transition-property: -webkit-transform; ' +
+      'transition-property: -webkit-transform; ' +
+      '-o-transition-property: -o-transform; ' +
+      'transition-property: TRANSFORM; ' +
+      'transition-property: TRANSFORM, -webkit-transform, -o-transform; ' +
+      '-webkit-transition-duration: 1s, 2s; ' +
+      '-o-transition-duration: 1s, 2s; ' +
+      'transition-duration: 1s, 2s }'
+  )
+  equal(result.warnings().length, 1)
+})
+
+test('removes outdated uppercase prefixed transition properties', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  let css = 'a { transition: -WEBKIT-TRANSFORM 1s, TRANSFORM 1s }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { transition: TRANSFORM 1s }'
+  )
+})
+
 test('prefixes display flex and grid values regardless of case', () => {
   let plugin = autoprefixer({
     grid: 'autoplace',
