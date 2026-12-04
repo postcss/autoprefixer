@@ -1135,6 +1135,29 @@ test('reads only a leading cross-fade() percentage', () => {
   }
 })
 
+test('moves cross-fade() percentages next to images to the end', () => {
+  let cases = [
+    ['cross-fade(url(a.png) 25%, url(b.png))', 'url(a.png), url(b.png), 25%'],
+    ['cross-fade(url(a.png), url(b.png) 75%)', 'url(a.png), url(b.png), 25%'],
+    ['cross-fade(url(a.png), 75% url(b.png))', 'url(a.png), url(b.png), 25%'],
+    ['cross-fade(url(a.png), url(b.png) .41)', 'url(a.png), url(b.png), 0.59'],
+    [
+      'cross-fade(25% url(a.png), url(b.png) 75%)',
+      'url(a.png), url(b.png), 25%'
+    ],
+    [
+      'cross-fade(url(a.png) /* a */ 25%, url(b.png))',
+      'url(a.png) /* a */, url(b.png), 25%'
+    ]
+  ]
+  for (let [value, args] of cases) {
+    let input = `a { -webkit-mask-image: ${value}; }`
+    let result = postcss([compiler]).process(input)
+
+    equal(result.css, `a { -webkit-mask-image: -webkit-cross-fade(${args}); }`)
+  }
+})
+
 test('ignores modern direction', () => {
   check('animation')
 })
