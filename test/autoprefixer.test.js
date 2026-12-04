@@ -1132,6 +1132,38 @@ test('removes outdated display values before an uppercase value', () => {
   )
 })
 
+test('converts flexbox values for old specs regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['Chrome 20', 'Firefox 20', 'IE 10']
+  })
+  let css =
+    'a { flex-direction: ROW-REVERSE } ' +
+    'b { flex-flow: WRAP Row } ' +
+    'c { flex-flow: WRAP } ' +
+    'd { flex: NONE } ' +
+    'e { justify-content: Space-Around } ' +
+    'f { align-items: FLEX-START; align-self: Flex-End; ' +
+    'align-content: SPACE-BETWEEN }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -webkit-box-orient: horizontal; -webkit-box-direction: reverse; ' +
+      '-moz-box-orient: horizontal; -moz-box-direction: reverse; ' +
+      '-ms-flex-direction: ROW-REVERSE; flex-direction: ROW-REVERSE } ' +
+      'b { -webkit-box-orient: horizontal; -webkit-box-direction: normal; ' +
+      '-moz-box-orient: horizontal; -moz-box-direction: normal; ' +
+      '-ms-flex-flow: WRAP Row; flex-flow: WRAP Row } ' +
+      'c { -ms-flex-flow: WRAP; flex-flow: WRAP } ' +
+      'd { -webkit-box-flex: 0; -moz-box-flex: 0; -ms-flex: NONE; ' +
+      'flex: NONE } ' +
+      'e { -ms-flex-pack: distribute; justify-content: Space-Around } ' +
+      'f { -webkit-box-align: start; -moz-box-align: start; ' +
+      '-ms-flex-align: start; align-items: FLEX-START; ' +
+      '-ms-flex-item-align: end; align-self: Flex-End; ' +
+      '-ms-flex-line-pack: justify; align-content: SPACE-BETWEEN }'
+  )
+})
+
 test('prefixes image-set functions regardless of case on repeated calls', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Safari 9'] })
 
