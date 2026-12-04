@@ -61,3 +61,19 @@ div {
   transition: 200ms transform;
   transition: 200ms transform, 200ms -webkit-transform, 200ms -o-transform;
 }
+
+.revert-short {
+  -webkit-transition: .2s -webkit-transform;
+  transition: .2s -webkit-transform;
+  -o-transition: .2s -o-transform;
+  transition: .2s transform;
+  transition: .2s transform, .2s -webkit-transform, .2s -o-transform;
+}
+
+.revert-easing {
+  -webkit-transition: ease-in .2s -webkit-transform, -1s linear -webkit-filter;
+  transition: ease-in .2s -webkit-transform, -1s linear -webkit-filter;
+  -o-transition: -1s linear filter, ease-in .2s -o-transform;
+  transition: ease-in .2s transform, -1s linear filter;
+  transition: ease-in .2s transform, -1s linear filter, ease-in .2s -webkit-transform, ease-in .2s -o-transform, -1s linear -webkit-filter;
+}
