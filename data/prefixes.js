@@ -1149,3 +1149,13 @@ f(prefixInitialLetter, browsers =>
     feature: 'css-initial-letter'
   })
 )
+
+// line-clamp
+let prefixLineClamp = require('caniuse-lite/data/features/css-line-clamp')
+
+f(prefixLineClamp, { match: /y\s(x|#1)($|\s)/ }, browsers =>
+  prefix(['line-clamp'], {
+    browsers,
+    feature: 'css-line-clamp'
+  })
+)

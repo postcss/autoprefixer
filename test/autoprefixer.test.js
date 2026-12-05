@@ -84,6 +84,9 @@ let resolutioner = autoprefixer({
 let letterer = autoprefixer({
   overrideBrowserslist: ['Safari 15']
 })
+let lineClamper = autoprefixer({
+  overrideBrowserslist: ['Chrome 120', 'Edge 17', 'Firefox 68', 'Safari 17']
+})
 let overscroller = autoprefixer({
   overrideBrowserslist: ['Edge 17']
 })
@@ -192,6 +195,8 @@ function prefixer(name) {
     return resolutioner
   } else if (name === 'initial-letter') {
     return letterer
+  } else if (name === 'line-clamp') {
+    return lineClamper
   } else if (name === 'supports') {
     return supporter
   } else if (name === 'transition-spec') {
@@ -263,7 +268,8 @@ const COMMONS = [
   'grid-template-areas',
   'grid-gap',
   'print-color-adjust',
-  'initial-letter'
+  'initial-letter',
+  'line-clamp'
 ]
 
 test.after.each(() => {
@@ -1241,6 +1247,43 @@ test('supports backdrop-filter', () => {
 
 test('supports initial-letter', () => {
   check('initial-letter')
+})
+
+test('supports line-clamp', () => {
+  check('line-clamp')
+})
+
+test('uses -webkit- prefix for line-clamp in Firefox and old Edge', () => {
+  for (let browser of ['Firefox 68', 'Edge 17', 'defaults']) {
+    let instance = autoprefixer({ overrideBrowserslist: browser })
+    let result = postcss([instance]).process('a { line-clamp: 2 }')
+    equal(result.css, 'a { -webkit-line-clamp: 2; line-clamp: 2 }')
+    equal(result.warnings().length, 0)
+  }
+})
+
+test('keeps -webkit-box-orient when prefixing line-clamp with flex-direction', () => {
+  let css =
+    'a { flex-direction: column; display: -webkit-box; ' +
+    '-webkit-box-orient: vertical; line-clamp: 2 }'
+  let result = postcss([prefixer('line-clamp')]).process(css)
+  equal(
+    result.css,
+    'a { flex-direction: column; display: -webkit-box; ' +
+      '-webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2 }'
+  )
+  equal(postcss([cleaner]).process(result.css).css, css)
+})
+
+test('supports @supports for line-clamp', () => {
+  let result = postcss([prefixer('line-clamp')]).process(
+    '@supports (line-clamp: 2) {} @supports (line-clamp: 2 "...") {}'
+  )
+  equal(
+    result.css,
+    '@supports ((-webkit-line-clamp: 2) or (line-clamp: 2)) {} ' +
+      '@supports (line-clamp: 2 "...") {}'
+  )
 })
 
 test('supports user-select hack for IE', () => {

@@ -1,0 +1,42 @@
+.clamp {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+          line-clamp: 2;
+}
+
+.clamp-simple {
+  -webkit-line-clamp: 3;
+          line-clamp: 3;
+}
+
+.clamp-none {
+  -webkit-line-clamp: none;
+          line-clamp: none;
+}
+
+.clamp-upper {
+  -webkit-line-clamp: NONE;
+          line-clamp: NONE;
+}
+
+.clamp-ellipsis {
+  line-clamp: 2 '...';
+}
+
+.clamp-auto {
+  line-clamp: 2 auto;
+}
+
+.clamp-zero {
+  line-clamp: 0;
+}
+
+.clamp-negative {
+  line-clamp: -1;
+}
+
+.clamp-decimal {
+  line-clamp: 1.5;
+}
