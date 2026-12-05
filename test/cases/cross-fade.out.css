@@ -47,3 +47,18 @@ h3 {
   background-image: -webkit-cross-fade(url(hero-1.png) /* first */, url(hero-2.png), 0.5);
   background-image: cross-fade(url(hero-1.png) /* first */, url(hero-2.png));
 }
+
+.after {
+  background-image: -webkit-cross-fade(url(white.png), url(black.png), 25%);
+  background-image: cross-fade(url(white.png) 25%, url(black.png));
+}
+
+.second {
+  background-image: -webkit-cross-fade(url(white.png), url(black.png), 25%);
+  background-image: cross-fade(url(white.png), url(black.png) 75%);
+}
+
+.both {
+  background-image: -webkit-cross-fade(url(white.png), url(black.png), 25%);
+  background-image: cross-fade(url(white.png) 25%, url(black.png) 75%);
+}
