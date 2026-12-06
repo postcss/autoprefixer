@@ -5,3 +5,7 @@ a {
 b {
   background-clip: content-box;
 }
+
+h1 {
+  background-clip: text, border-box;
+}
