@@ -1164,6 +1164,33 @@ test('converts flexbox values for old specs regardless of case', () => {
   )
 })
 
+test('converts hack values regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['IE 10', 'Chrome 50', 'Firefox 40', 'Safari 8']
+  })
+  let css =
+    'a { overscroll-behavior: CONTAIN } ' +
+    'b { image-rendering: PIXELATED } ' +
+    'c { user-select: CONTAIN } ' +
+    'd { user-select: ALL } ' +
+    'e { text-decoration-skip-ink: AUTO } ' +
+    'f { break-inside: AVOID-COLUMN; break-before: Avoid-Page }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -ms-scroll-chaining: none; overscroll-behavior: CONTAIN } ' +
+      'b { -ms-interpolation-mode: nearest-neighbor; ' +
+      'image-rendering: -moz-crisp-edges; image-rendering: PIXELATED } ' +
+      'c { -ms-user-select: element; user-select: CONTAIN } ' +
+      'd { -webkit-user-select: ALL; -moz-user-select: ALL; ' +
+      'user-select: ALL } ' +
+      'e { -webkit-text-decoration-skip: ink; ' +
+      'text-decoration-skip-ink: AUTO } ' +
+      'f { -webkit-column-break-inside: avoid; break-inside: AVOID-COLUMN; ' +
+      '-webkit-column-break-before: avoid; break-before: Avoid-Page }'
+  )
+})
+
 test('prefixes image-set functions regardless of case on repeated calls', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Safari 9'] })
 
