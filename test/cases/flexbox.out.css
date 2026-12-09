@@ -261,6 +261,20 @@ a {
       -ms-flex-direction: inherit;
           flex-direction: inherit;
 }
+.calc {
+  -webkit-box-ordinal-group: -webkit-calc(1 + 1);
+  -webkit-order: -webkit-calc(1 + 1);
+     -moz-box-ordinal-group: calc(1 + 1);
+      -ms-flex-order: calc(1 + 1);
+          order: calc(1 + 1);
+}
+.var {
+  -webkit-box-ordinal-group: var(--order-1);
+  -webkit-order: var(--order-1);
+     -moz-box-ordinal-group: var(--order-1);
+      -ms-flex-order: var(--order-1);
+          order: var(--order-1);
+}
 @supports ((display: -webkit-flex) or (display: flex)) {
   .foo {
     display: -webkit-box;

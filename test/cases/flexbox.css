@@ -78,6 +78,12 @@ a {
   order: inherit;
   flex-direction: inherit;
 }
+.calc {
+  order: calc(1 + 1);
+}
+.var {
+  order: var(--order-1);
+}
 @supports (display: flex) {
   .foo {
     display: flex;
