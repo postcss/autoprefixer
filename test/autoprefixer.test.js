@@ -1348,6 +1348,26 @@ test('skips old webkit gradient for CSS variables', () => {
   equal(result.css.includes('-webkit-linear-gradient('), true)
 })
 
+test('skips Opera gradients with color hints', () => {
+  let instance = autoprefixer({ overrideBrowserslist: ['Opera 12'] })
+  let values = [
+    'linear-gradient(red 10%, 30%, blue 90%)',
+    'repeating-radial-gradient(10px, red, /* hint */ calc(20% + 1px), blue)',
+    'linear-gradient(red, blue), radial-gradient(red, 30%, blue)'
+  ]
+  for (let value of values) {
+    let input = `a { background: ${value} }`
+    equal(postcss([instance]).process(input).css, input)
+  }
+
+  let value = 'radial-gradient(10px, red 30%, blue)'
+  let input = `a { background: ${value} }`
+  equal(
+    postcss([instance]).process(input).css,
+    `a { background: -o-${value}; background: ${value} }`
+  )
+})
+
 test('skips old webkit gradients with color hints', () => {
   let values = [
     'linear-gradient(red 10%, 30%, blue 90%)',
