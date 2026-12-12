@@ -18,10 +18,6 @@
   overscroll-behavior: contain none;
 }
 
-.auto-contain {
-  overscroll-behavior: auto contain;
-}
-
 .auto-auto {
   overscroll-behavior: auto auto;
 }

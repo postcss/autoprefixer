@@ -23,11 +23,6 @@
       overscroll-behavior: contain none;
 }
 
-.auto-contain {
-  -ms-scroll-chaining: none;
-      overscroll-behavior: auto contain;
-}
-
 .auto-auto {
   -ms-scroll-chaining: chained;
       overscroll-behavior: auto auto;
