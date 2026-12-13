@@ -1191,6 +1191,31 @@ test('converts hack values regardless of case', () => {
   )
 })
 
+test('converts writing-mode and mask-composite values regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['IE 10', 'Chrome 50', 'Firefox 40', 'Safari 8']
+  })
+  let css =
+    'a { writing-mode: VERTICAL-RL; direction: RTL } ' +
+    'b { writing-mode: Horizontal-TB } ' +
+    'c { mask-composite: EXCLUDE } ' +
+    'd { mask-composite: Intersect } ' +
+    'e { mask-composite: SUBTRACT, ADD }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -webkit-writing-mode: VERTICAL-RL; -ms-writing-mode: bt-rl; ' +
+      'writing-mode: VERTICAL-RL; direction: RTL } ' +
+      'b { -webkit-writing-mode: Horizontal-TB; -ms-writing-mode: lr-tb; ' +
+      'writing-mode: Horizontal-TB } ' +
+      'c { -webkit-mask-composite: xor; mask-composite: EXCLUDE } ' +
+      'd { -webkit-mask-composite: source-in, xor; ' +
+      'mask-composite: Intersect } ' +
+      'e { -webkit-mask-composite: source-out, source-over; ' +
+      'mask-composite: SUBTRACT, ADD }'
+  )
+})
+
 test('prefixes image-set functions regardless of case on repeated calls', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Safari 9'] })
 
