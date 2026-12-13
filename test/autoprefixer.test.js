@@ -1246,6 +1246,21 @@ test('supports overscroll-behavior', () => {
   check('overscroll-behavior')
 })
 
+test('warns on different overscroll-behavior values for each axis', () => {
+  let result = postcss([overscroller]).process(
+    'a { overscroll-behavior: auto contain }',
+    { from: undefined }
+  )
+  equal(result.css, 'a { overscroll-behavior: auto contain }')
+  equal(
+    result.warnings().map(i => i.text),
+    [
+      '-ms-scroll-chaining does not support different ' +
+        'overscroll-behavior values for each axis'
+    ]
+  )
+})
+
 test('supports print-color-adjust', () => {
   let input = read('print-color-adjust')
   let output = read('print-color-adjust.out')
