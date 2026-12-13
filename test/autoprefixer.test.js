@@ -1629,6 +1629,33 @@ test('supports grid autoplacement', () => {
   )
 })
 
+test('warns on unsupported grid gap longhands', () => {
+  let input = read('grid-gap-warning')
+  let output = read('grid-gap-warning.out')
+  let result = postcss([prefixer('grid')]).process(input)
+  equal(result.css, output)
+
+  equal(
+    result.warnings().map(i => i.toString()),
+    [
+      'autoprefixer: <css input>:5:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used',
+      'autoprefixer: <css input>:6:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used',
+      'autoprefixer: <css input>:11:3: Autoplacement does not work ' +
+        'without grid-template-rows property',
+      'autoprefixer: <css input>:12:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used or both rows and columns have been ' +
+        'declared and cells have not been ' +
+        'manually placed inside the explicit grid',
+      'autoprefixer: <css input>:13:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used or both rows and columns have been ' +
+        'declared and cells have not been ' +
+        'manually placed inside the explicit grid'
+    ]
+  )
+})
+
 test('shows Grid warnings only for IE', () => {
   let input = 'a { grid-template-rows: repeat(auto-fit, 1px) }'
   let instance = autoprefixer({
