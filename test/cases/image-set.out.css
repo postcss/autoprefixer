@@ -17,3 +17,18 @@ h3 {
   background-image: -webkit-image-set(url("foo.avif") type("image/avif") 1x, url('foo.webp') 1.5x type('image/webp'));
   background-image: image-set("foo.avif" type("image/avif") 1x, 'foo.webp' 1.5x type('image/webp'));
 }
+
+h4 {
+  background-image: -webkit-image-set(url("a\"b.png") 1x, url('a\'b.png') 2x);
+  background-image: image-set("a\"b.png" 1x, 'a\'b.png' 2x);
+}
+
+h5 {
+  background-image: -webkit-image-set(url("small.png") /* keep */ 1x, url("logo image-set(2x).png") 2x);
+  background-image: image-set("small.png" /* keep */ 1x, url("logo image-set(2x).png") 2x);
+}
+
+h6 {
+  background-image: var(--hero, -webkit-image-set(url("hero.png") 1x, url("hero@2x.png") 2x));
+  background-image: var(--hero, image-set("hero.png" 1x, "hero@2x.png" 2x));
+}
