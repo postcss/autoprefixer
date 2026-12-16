@@ -1405,7 +1405,7 @@ test('skips old webkit gradients with color hints', () => {
     let result = postcss([gradienter]).process(input)
 
     equal(result.css.includes('-webkit-gradient('), false)
-    equal(result.css.includes('-webkit-linear-gradient('), true)
+    equal(result.css.includes('-webkit-linear-gradient('), false)
     equal(result.css.includes(value), true)
   }
 })
@@ -1434,7 +1434,7 @@ test('skips old webkit gradients when a background layer has a color hint', () =
 
     equal(result.css.includes('-webkit-gradient('), false)
     equal(result.css.includes(value), true)
-    equal(result.css.includes('-webkit-linear-gradient('), true)
+    equal(result.css.includes('-webkit-linear-gradient('), false)
   }
 })
 
@@ -1472,13 +1472,13 @@ test('does not warn about gradients without color hints', () => {
   }
 })
 
-test('does not warn about color hints without old webkit', () => {
+test('warns about color hints in prefixed webkit gradients', () => {
   let instance = autoprefixer({ overrideBrowserslist: ['Chrome 25'] })
   let input = 'a { background: linear-gradient(red, 30%, blue) }'
   let result = postcss([instance]).process(input)
 
-  equal(result.css.includes('-webkit-linear-gradient('), true)
-  equal(result.warnings().length, 0)
+  equal(result.css.includes('-webkit-linear-gradient('), false)
+  equal(result.warnings().length, 1)
 })
 
 test('does not throw on empty or malformed gradient arguments', () => {
