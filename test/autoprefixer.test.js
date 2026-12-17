@@ -1164,6 +1164,19 @@ test('converts flexbox values for old specs regardless of case', () => {
   )
 })
 
+test('converts space-evenly for old flexbox specs', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['Chrome 20', 'Firefox 20', 'IE 10']
+  })
+  let css = 'a { justify-content: space-evenly; align-content: space-evenly }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -ms-flex-pack: distribute; justify-content: space-evenly; ' +
+      '-ms-flex-line-pack: distribute; align-content: space-evenly }'
+  )
+})
+
 test('converts hack values regardless of case', () => {
   let plugin = autoprefixer({
     overrideBrowserslist: ['IE 10', 'Chrome 50', 'Firefox 40', 'Safari 8']
