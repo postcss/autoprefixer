@@ -460,3 +460,73 @@
   -ms-grid-rows: 100px 40px 100px;
   grid-template-rows: repeat(2, 100px);
 }
+
+.panel.wide .tiles.one.two {
+  gap: 10px 20px;
+}
+
+.wide.panel .tiles.two.one {
+  -ms-grid-rows: auto 10px auto;
+  -ms-grid-columns: 1fr 20px 1fr;
+  grid-template: ". ." ". last" / 1fr 1fr;
+}
+
+.last {
+  -ms-grid-row: 3;
+  -ms-grid-column: 3;
+  grid-area: last;
+}
+
+.wrapper .wide.panel .tiles.two.one {
+  -ms-grid-rows: auto;
+  -ms-grid-columns: 1fr 20px 1fr;
+  grid-template: auto / 1fr 1fr;
+}
+
+.panel.wide .tiles.two.other:not(.one.active) {
+  -ms-grid-rows: auto auto;
+  -ms-grid-columns: 1fr 1fr;
+  grid-template: auto auto / 1fr 1fr;
+}
+
+.other, .cards .item, .cards {
+  gap: 8px;
+}
+
+.cards {
+  -ms-grid-rows: auto;
+  -ms-grid-columns: 1fr 8px 1fr;
+  grid-template: auto / 1fr 1fr;
+}
+
+.tiles.one.two {
+  gap: 20px;
+}
+
+.tiles.two {
+  gap: 6px;
+}
+
+.tiles.one.two {
+  -ms-grid-rows: auto;
+  -ms-grid-columns: 1fr 20px 1fr;
+  grid-template: auto / 1fr 1fr;
+}
+
+.page .layout .tiles.one.two {
+  gap: 24px;
+}
+
+.layout .tiles.one.two {
+  gap: 12px;
+}
+
+.tiles.two.one {
+  gap: 6px;
+}
+
+.page .layout .tiles.one.two {
+  -ms-grid-rows: auto;
+  -ms-grid-columns: 1fr 24px 1fr;
+  grid-template: auto / 1fr 1fr;
+}
