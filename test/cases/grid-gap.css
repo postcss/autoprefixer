@@ -321,3 +321,31 @@
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(2, 100px);
 }
+
+.panel.wide .tiles.one.two {
+  gap: 10px 20px;
+}
+
+.wide.panel .tiles.two.one {
+  grid-template: ". ." ". last" / 1fr 1fr;
+}
+
+.last {
+  grid-area: last;
+}
+
+.wrapper .wide.panel .tiles.two.one {
+  grid-template: auto / 1fr 1fr;
+}
+
+.panel.wide .tiles.two.other:not(.one.active) {
+  grid-template: auto auto / 1fr 1fr;
+}
+
+.other, .cards .item, .cards {
+  gap: 8px;
+}
+
+.cards {
+  grid-template: auto / 1fr 1fr;
+}
