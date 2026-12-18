@@ -349,3 +349,31 @@
 .cards {
   grid-template: auto / 1fr 1fr;
 }
+
+.tiles.one.two {
+  gap: 20px;
+}
+
+.tiles.two {
+  gap: 6px;
+}
+
+.tiles.one.two {
+  grid-template: auto / 1fr 1fr;
+}
+
+.page .layout .tiles.one.two {
+  gap: 24px;
+}
+
+.layout .tiles.one.two {
+  gap: 12px;
+}
+
+.tiles.two.one {
+  gap: 6px;
+}
+
+.page .layout .tiles.one.two {
+  grid-template: auto / 1fr 1fr;
+}
