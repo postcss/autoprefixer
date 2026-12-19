@@ -1750,6 +1750,24 @@ test('does not throw on empty or malformed gradient arguments', () => {
   }
 })
 
+test('does not throw on empty flex and transition values', () => {
+  let oldBrowsers = autoprefixer({
+    overrideBrowserslist: ['Safari 6', 'Firefox 20', 'IE 10']
+  })
+  let inputs = [
+    'a { flex: }',
+    'a { flex: !important }',
+    'a { transition: , }',
+    'a { transition: / }',
+    'a { transition-property: , }'
+  ]
+  for (let input of inputs) {
+    // Would throw an uncaught TypeError before the empty-value guards
+    let result = postcss([oldBrowsers]).process(input, { from: undefined })
+    type(result.css, 'string')
+  }
+})
+
 test('warns on old flexbox display', () => {
   let result = postcss([flexboxer]).process('a{ display: box; }')
   equal(result.css, 'a{ display: box; }')
