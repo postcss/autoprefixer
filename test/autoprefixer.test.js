@@ -522,7 +522,10 @@ test('keeps outdated prefixed values as fallbacks for other values', async () =>
     'a{background:-webkit-linear-gradient(red,blue);' +
     'background:color-mix(in srgb,red,blue)}' +
     'b{display:-webkit-box;display:grid}' +
-    'i{display:-webkit-box!important;display:none}'
+    'i{display:-webkit-box!important;display:none}' +
+    'u{display:-webkit-box;*display:none}' +
+    's{display:-webkit-box;_display:none}' +
+    'q{display:-webkit-box;:display:none}'
   let instance = autoprefixer({ overrideBrowserslist: ['chrome 50'] })
   let result = await postcss([instance]).process(input, { from: undefined })
   equal(result.css, input)
