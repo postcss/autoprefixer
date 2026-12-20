@@ -505,7 +505,7 @@ test('keeps values with vendor hacks', () => {
   check('value-hack')
 })
 
-test('removes outdated prefixed values before a different unprefixed value', async () => {
+test('removes outdated prefixed display values before display: none', async () => {
   let input =
     '.example {\n' +
     '    display: -webkit-box;\n' +
@@ -515,6 +515,17 @@ test('removes outdated prefixed values before a different unprefixed value', asy
   let instance = autoprefixer({ overrideBrowserslist: ['>100%'] })
   let result = await postcss([instance]).process(input, { from: undefined })
   equal(universalizer(result.css), '.example {\n    display: none;\n}')
+})
+
+test('keeps outdated prefixed values as fallbacks for other values', async () => {
+  let input =
+    'a{background:-webkit-linear-gradient(red,blue);' +
+    'background:color-mix(in srgb,red,blue)}' +
+    'b{display:-webkit-box;display:grid}' +
+    'i{display:-webkit-box!important;display:none}'
+  let instance = autoprefixer({ overrideBrowserslist: ['chrome 50'] })
+  let result = await postcss([instance]).process(input, { from: undefined })
+  equal(result.css, input)
 })
 
 test('keeps prefixed values without an unprefixed declaration', async () => {
