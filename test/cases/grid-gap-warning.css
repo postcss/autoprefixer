@@ -1,0 +1,14 @@
+.grid-no-autoplace {
+  /* autoprefixer grid: no-autoplace */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-column-gap: 20px;
+  grid-row-gap: 10px;
+}
+
+.grid-autoplace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-column-gap: 20px;
+  grid-row-gap: 10px;
+}

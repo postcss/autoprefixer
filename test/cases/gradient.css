@@ -147,3 +147,17 @@ div {
 .zero-turn {
   background: linear-gradient(0turn, green, blue);
 }
+
+.wrap-turn {
+  background: linear-gradient(1.5turn, white, black);
+  background: linear-gradient(1.375turn, white, black);
+  background: linear-gradient(-0.25turn, white, black);
+}
+
+.wrap-grad {
+  background: linear-gradient(600grad, white, black);
+}
+
+.wrap-rad {
+  background: linear-gradient(8rad, white, black);
+}

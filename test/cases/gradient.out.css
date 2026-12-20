@@ -254,3 +254,30 @@ div {
   background: -o-linear-gradient(bottom, green, blue);
   background: linear-gradient(0turn, green, blue);
 }
+
+.wrap-turn {
+  background: -webkit-gradient(linear, left top, left bottom, from(white), to(black));
+  background: -webkit-linear-gradient(top, white, black);
+  background: -o-linear-gradient(top, white, black);
+  background: linear-gradient(1.5turn, white, black);
+  background: -webkit-linear-gradient(315deg, white, black);
+  background: -o-linear-gradient(315deg, white, black);
+  background: linear-gradient(1.375turn, white, black);
+  background: -webkit-gradient(linear, right top, left top, from(white), to(black));
+  background: -webkit-linear-gradient(right, white, black);
+  background: -o-linear-gradient(right, white, black);
+  background: linear-gradient(-0.25turn, white, black);
+}
+
+.wrap-grad {
+  background: -webkit-gradient(linear, left top, left bottom, from(white), to(black));
+  background: -webkit-linear-gradient(top, white, black);
+  background: -o-linear-gradient(top, white, black);
+  background: linear-gradient(600grad, white, black);
+}
+
+.wrap-rad {
+  background: -webkit-linear-gradient(351.634deg, white, black);
+  background: -o-linear-gradient(351.634deg, white, black);
+  background: linear-gradient(8rad, white, black);
+}

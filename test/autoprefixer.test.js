@@ -112,6 +112,7 @@ let content = autoprefixer({
 function prefixer(name) {
   if (
     name === 'grid' ||
+    name === 'grid-case' ||
     name === 'grid-gap' ||
     name === 'grid-area' ||
     name === 'grid-template' ||
@@ -1075,6 +1076,392 @@ test('supports image-set()', () => {
   check('image-set')
 })
 
+test('prefixes transition properties regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['Chrome 20', 'Safari 6', 'Opera 12']
+  })
+  let css =
+    'a { transition: TRANSFORM 1s } ' +
+    'b { transition: 1s Transform } ' +
+    'c { transition-property: TRANSFORM; transition-duration: 1s, 2s }'
+
+  let result = postcss([plugin]).process(css, { from: undefined })
+  equal(
+    result.css,
+    'a { -webkit-transition: -webkit-transform 1s; ' +
+      'transition: -webkit-transform 1s; ' +
+      '-o-transition: -o-transform 1s; ' +
+      'transition: TRANSFORM 1s; ' +
+      'transition: TRANSFORM 1s, -webkit-transform 1s, -o-transform 1s } ' +
+      'b { -webkit-transition: 1s -webkit-transform; ' +
+      'transition: 1s -webkit-transform; ' +
+      '-o-transition: 1s -o-transform; ' +
+      'transition: 1s Transform; ' +
+      'transition: 1s Transform, 1s -webkit-transform, 1s -o-transform } ' +
+      'c { -webkit-transition-property: -webkit-transform; ' +
+      'transition-property: -webkit-transform; ' +
+      '-o-transition-property: -o-transform; ' +
+      'transition-property: TRANSFORM; ' +
+      'transition-property: TRANSFORM, -webkit-transform, -o-transform; ' +
+      '-webkit-transition-duration: 1s, 2s; ' +
+      '-o-transition-duration: 1s, 2s; ' +
+      'transition-duration: 1s, 2s }'
+  )
+  equal(result.warnings().length, 1)
+})
+
+test('removes outdated uppercase prefixed transition properties', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  let css = 'a { transition: -WEBKIT-TRANSFORM 1s, TRANSFORM 1s }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { transition: TRANSFORM 1s }'
+  )
+})
+
+test('prefixes display flex and grid values regardless of case', () => {
+  let plugin = autoprefixer({
+    grid: 'autoplace',
+    overrideBrowserslist: ['Chrome 20', 'Firefox 20', 'IE 10']
+  })
+  let css =
+    'a { display: FLEX } b { display: Inline-Flex } ' +
+    'c { display: GRID } d { display: Inline-Grid }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: -webkit-box; display: -moz-box; display: -ms-flexbox; ' +
+      'display: FLEX } ' +
+      'b { display: -webkit-inline-box; display: -moz-inline-box; ' +
+      'display: -ms-inline-flexbox; display: Inline-Flex } ' +
+      'c { display: -ms-GRID; display: GRID } ' +
+      'd { display: -ms-Inline-Grid; display: Inline-Grid }'
+  )
+})
+
+test('removes outdated display values before an uppercase value', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  let css =
+    'a { display: -webkit-box; display: -ms-flexbox; display: FLEX } ' +
+    'b { display: -ms-grid; display: GRID }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: FLEX } b { display: GRID }'
+  )
+})
+
+test('converts flexbox values for old specs regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['Chrome 20', 'Firefox 20', 'IE 10']
+  })
+  let css =
+    'a { flex-direction: ROW-REVERSE } ' +
+    'b { flex-flow: WRAP Row } ' +
+    'c { flex-flow: WRAP } ' +
+    'd { flex: NONE } ' +
+    'e { justify-content: Space-Around } ' +
+    'f { align-items: FLEX-START; align-self: Flex-End; ' +
+    'align-content: SPACE-BETWEEN }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -webkit-box-orient: horizontal; -webkit-box-direction: reverse; ' +
+      '-moz-box-orient: horizontal; -moz-box-direction: reverse; ' +
+      '-ms-flex-direction: ROW-REVERSE; flex-direction: ROW-REVERSE } ' +
+      'b { -webkit-box-orient: horizontal; -webkit-box-direction: normal; ' +
+      '-moz-box-orient: horizontal; -moz-box-direction: normal; ' +
+      '-ms-flex-flow: WRAP Row; flex-flow: WRAP Row } ' +
+      'c { -ms-flex-flow: WRAP; flex-flow: WRAP } ' +
+      'd { -webkit-box-flex: 0; -moz-box-flex: 0; -ms-flex: NONE; ' +
+      'flex: NONE } ' +
+      'e { -ms-flex-pack: distribute; justify-content: Space-Around } ' +
+      'f { -webkit-box-align: start; -moz-box-align: start; ' +
+      '-ms-flex-align: start; align-items: FLEX-START; ' +
+      '-ms-flex-item-align: end; align-self: Flex-End; ' +
+      '-ms-flex-line-pack: justify; align-content: SPACE-BETWEEN }'
+  )
+})
+
+test('converts hack values regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['IE 10', 'Chrome 50', 'Firefox 40', 'Safari 8']
+  })
+  let css =
+    'a { overscroll-behavior: CONTAIN } ' +
+    'b { image-rendering: PIXELATED } ' +
+    'c { user-select: CONTAIN } ' +
+    'd { user-select: ALL } ' +
+    'e { text-decoration-skip-ink: AUTO } ' +
+    'f { break-inside: AVOID-COLUMN; break-before: Avoid-Page }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -ms-scroll-chaining: none; overscroll-behavior: CONTAIN } ' +
+      'b { -ms-interpolation-mode: nearest-neighbor; ' +
+      'image-rendering: -moz-crisp-edges; image-rendering: PIXELATED } ' +
+      'c { -ms-user-select: element; user-select: CONTAIN } ' +
+      'd { -webkit-user-select: ALL; -moz-user-select: ALL; ' +
+      'user-select: ALL } ' +
+      'e { -webkit-text-decoration-skip: ink; ' +
+      'text-decoration-skip-ink: AUTO } ' +
+      'f { -webkit-column-break-inside: avoid; break-inside: AVOID-COLUMN; ' +
+      '-webkit-column-break-before: avoid; break-before: Avoid-Page }'
+  )
+})
+
+test('converts writing-mode and mask-composite values regardless of case', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['IE 10', 'Chrome 50', 'Firefox 40', 'Safari 8']
+  })
+  let css =
+    'a { writing-mode: VERTICAL-RL; direction: RTL } ' +
+    'b { writing-mode: Horizontal-TB } ' +
+    'c { mask-composite: EXCLUDE } ' +
+    'd { mask-composite: Intersect } ' +
+    'e { mask-composite: SUBTRACT, ADD }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -webkit-writing-mode: VERTICAL-RL; -ms-writing-mode: bt-rl; ' +
+      'writing-mode: VERTICAL-RL; direction: RTL } ' +
+      'b { -webkit-writing-mode: Horizontal-TB; -ms-writing-mode: lr-tb; ' +
+      'writing-mode: Horizontal-TB } ' +
+      'c { -webkit-mask-composite: xor; mask-composite: EXCLUDE } ' +
+      'd { -webkit-mask-composite: source-in, xor; ' +
+      'mask-composite: Intersect } ' +
+      'e { -webkit-mask-composite: source-out, source-over; ' +
+      'mask-composite: SUBTRACT, ADD }'
+  )
+})
+
+test('ignores uppercase display grid and flex values when disabled', () => {
+  let gridDisabled = autoprefixer({
+    overrideBrowserslist: ['Chrome 25', 'Edge 12', 'IE 10']
+  })
+  let gridCss =
+    'a { display: grid } b { display: GRID } ' +
+    'c { display: inline-grid } d { display: INLINE-GRID }'
+  equal(
+    postcss([gridDisabled]).process(gridCss, { from: undefined }).css,
+    gridCss
+  )
+
+  let gridSupports = autoprefixer({ overrideBrowserslist: ['Edge 12'] })
+  let gridSupportsCss = '@supports (display: GRID) { a { display: GRID } }'
+  equal(
+    postcss([gridSupports]).process(gridSupportsCss, { from: undefined }).css,
+    gridSupportsCss
+  )
+
+  let flexDisabled = autoprefixer({
+    flexbox: false,
+    overrideBrowserslist: ['Chrome 20', 'Chrome 28']
+  })
+  let flexCss =
+    'a { display: flex } b { display: FLEX } ' +
+    'c { display: inline-flex } d { display: INLINE-FLEX }'
+  equal(
+    postcss([flexDisabled]).process(flexCss, { from: undefined }).css,
+    flexCss
+  )
+
+  let flexSupports = autoprefixer({
+    flexbox: false,
+    overrideBrowserslist: ['Chrome 28']
+  })
+  let flexSupportsCss = '@supports (display: FLEX) { a { display: FLEX } }'
+  equal(
+    postcss([flexSupports]).process(flexSupportsCss, { from: undefined }).css,
+    flexSupportsCss
+  )
+})
+
+test('prefixes uppercase grid display values as grid containers', () => {
+  let plugin = autoprefixer({
+    grid: true,
+    overrideBrowserslist: ['IE 11', 'Chrome 25', 'Safari 6']
+  })
+  let css =
+    'a { display: grid; align-self: flex-start } ' +
+    'b { display: GRID; align-self: flex-start } ' +
+    'c { display: grid; align-self: center } ' +
+    'd { display: GRID; align-self: center }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: -ms-grid; display: grid; align-self: flex-start } ' +
+      'b { display: -ms-GRID; display: GRID; align-self: flex-start } ' +
+      'c { display: -ms-grid; display: grid; -ms-grid-row-align: center; ' +
+      'align-self: center } ' +
+      'd { display: -ms-GRID; display: GRID; ' +
+      '-ms-grid-row-align: center; align-self: center }'
+  )
+})
+
+test('skips grid alignment prefixes for uppercase flex and baseline values', () => {
+  let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
+  let css =
+    'a { display: GRID; justify-self: FLEX-START; align-self: FLEX-END } ' +
+    'b { display: GRID; justify-self: BASELINE; align-self: BASELINE }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: -ms-GRID; display: GRID; justify-self: FLEX-START; ' +
+      'align-self: FLEX-END } ' +
+      'b { display: -ms-GRID; display: GRID; justify-self: BASELINE; ' +
+      'align-self: BASELINE }'
+  )
+})
+
+test('translates uppercase grid-row, grid-column and grid-area spans', () => {
+  let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
+  let css =
+    'a { display: grid; grid-template-columns: 1fr 1fr; ' +
+    'grid-row: 1 / SPAN 2 } ' +
+    'b { display: grid; grid-template-columns: 1fr 1fr; ' +
+    'grid-row: SPAN 2 / 4 } ' +
+    'c { display: grid; grid-template-columns: 1fr 1fr; ' +
+    'grid-column: 2 / SPAN 2 } ' +
+    'd { display: grid; grid-template-columns: 1fr 1fr; ' +
+    'grid-area: 1 / 2 / 1 / SPAN 4 }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: -ms-grid; display: grid; -ms-grid-columns: 1fr 1fr; ' +
+      'grid-template-columns: 1fr 1fr; -ms-grid-row: 1; ' +
+      '-ms-grid-row-span: 2; grid-row: 1 / SPAN 2 } ' +
+      'b { display: -ms-grid; display: grid; -ms-grid-columns: 1fr 1fr; ' +
+      'grid-template-columns: 1fr 1fr; -ms-grid-row: 2; ' +
+      '-ms-grid-row-span: 2; grid-row: SPAN 2 / 4 } ' +
+      'c { display: -ms-grid; display: grid; -ms-grid-columns: 1fr 1fr; ' +
+      'grid-template-columns: 1fr 1fr; -ms-grid-column: 2; ' +
+      '-ms-grid-column-span: 2; grid-column: 2 / SPAN 2 } ' +
+      'd { display: -ms-grid; display: grid; -ms-grid-columns: 1fr 1fr; ' +
+      'grid-template-columns: 1fr 1fr; -ms-grid-row: 1; ' +
+      '-ms-grid-column: 2; -ms-grid-column-span: 4; ' +
+      'grid-area: 1 / 2 / 1 / SPAN 4 }'
+  )
+})
+
+test('handles uppercase span on grid start and end properties', () => {
+  let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
+  let css =
+    'a { display: grid; grid-row-start: 1; grid-row-end: SPAN 2 } ' +
+    'b { display: grid; grid-column-start: 1; grid-column-end: SPAN 3 } ' +
+    'c { display: grid; grid-row-start: SPAN 2 } ' +
+    'd { display: grid; grid-row: SPAN 2 }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { display: -ms-grid; display: grid; -ms-grid-row: 1; ' +
+      'grid-row-start: 1; -ms-grid-row-span: 2; grid-row-end: SPAN 2 } ' +
+      'b { display: -ms-grid; display: grid; -ms-grid-column: 1; ' +
+      'grid-column-start: 1; -ms-grid-column-span: 3; ' +
+      'grid-column-end: SPAN 3 } ' +
+      'c { display: -ms-grid; display: grid; grid-row-start: SPAN 2 } ' +
+      'd { display: -ms-grid; display: grid; -ms-grid-row-span: 2; ' +
+      'grid-row: SPAN 2 }'
+  )
+
+  let area = postcss([plugin]).process(
+    'a { display: grid; grid-template-columns: 1fr 1fr; ' +
+      'grid-area: 1 / 2 / 1 / span 4; grid-row-start: SPAN 2 }',
+    { from: undefined }
+  )
+  equal(area.warnings().length, 0)
+})
+
+test('warns on uppercase grid keywords', () => {
+  let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
+  let input = `a {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: 1fr;
+  grid-auto-flow: DENSE;
+}
+b {
+  display: grid;
+  grid-template-columns: repeat(AUTO-FIT, minmax(100px, 1fr));
+}
+c {
+  display: grid;
+  grid-template-columns: repeat(AUTO-FILL, minmax(100px, 1fr));
+}
+d {
+  display: GRID;
+  align-items: center;
+}
+e {
+  display: INLINE-GRID;
+  justify-content: center;
+}
+f {
+  display: CONTENTS;
+  grid-template-columns: 1fr;
+}
+g {
+  display: grid;
+  grid-template-columns: SUBGRID;
+}`
+  let result = postcss([plugin]).process(input, { from: undefined })
+
+  equal(
+    result.warnings().map(i => i.toString()),
+    [
+      'autoprefixer: <css input>:5:3: grid-auto-flow: dense is not ' +
+        'supported by IE',
+      'autoprefixer: <css input>:9:33: auto-fit value is not supported by IE',
+      'autoprefixer: <css input>:13:33: auto-fill value is not supported by ' +
+        'IE',
+      'autoprefixer: <css input>:17:3: IE does not support align-items on ' +
+        'grid containers. Try using align-self on child elements instead: ' +
+        'd > * { align-self: center }',
+      'autoprefixer: <css input>:21:3: IE does not support justify-content ' +
+        'on grid containers',
+      'autoprefixer: <css input>:24:3: Please do not use display: contents; ' +
+        'if you have grid setting enabled',
+      'autoprefixer: <css input>:29:3: IE does not support subgrid'
+    ]
+  )
+  not.match(result.css, /-ms-grid-columns: \(minmax/)
+})
+
+test('autoplaces grid items for uppercase column auto-flow', () => {
+  let plugin = autoprefixer({
+    grid: 'autoplace',
+    overrideBrowserslist: ['ie 11']
+  })
+  let css =
+    '.g { display: grid; grid-template-rows: 50px 50px; ' +
+    'grid-template-columns: 100px 100px; grid-auto-flow: COLUMN }'
+
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    '.g { display: -ms-grid; display: grid; -ms-grid-rows: 50px 50px; ' +
+      'grid-template-rows: 50px 50px; -ms-grid-columns: 100px 100px; ' +
+      'grid-template-columns: 100px 100px; grid-auto-flow: COLUMN }' +
+      '.g > *:nth-child(1) { -ms-grid-row: 1; -ms-grid-column: 1 }' +
+      '.g > *:nth-child(2) { -ms-grid-row: 2; -ms-grid-column: 1 }' +
+      '.g > *:nth-child(3) { -ms-grid-row: 1; -ms-grid-column: 2 }' +
+      '.g > *:nth-child(4) { -ms-grid-row: 2; -ms-grid-column: 2 }'
+  )
+})
+
+test('detects uppercase grid auto values in @supports', () => {
+  let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
+  let css =
+    '@supports (grid-template-columns: repeat(AUTO-FIT, 1fr)) ' +
+    '{ a { grid-template-columns: 1fr } }'
+
+  equal(postcss([plugin]).process(css, { from: undefined }).css, css)
+})
+
+test('supports case-insensitive grid values', () => {
+  check('grid-case')
+})
+
 test('prefixes image-set functions regardless of case on repeated calls', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Safari 9'] })
 
@@ -1108,11 +1495,35 @@ test('supports cross-fade()', () => {
 
 test('reads only a leading cross-fade() percentage', () => {
   let cases = [
-    ['cross-fade(+25% url(a.png), url(b.png))', 'url(a.png), url(b.png), +25%'],
-    ['cross-fade(1e1% url(a.png), url(b.png))', 'url(a.png), url(b.png), 1e1%'],
-    ['cross-fade(25%url(a.png),url(b.png))', 'url(a.png),url(b.png), 25%'],
+    ['cross-fade(+25% url(a.png), url(b.png))', 'url(a.png), url(b.png), 75%'],
+    ['cross-fade(1e1% url(a.png), url(b.png))', 'url(a.png), url(b.png), 90%'],
+    ['cross-fade(25%url(a.png),url(b.png))', 'url(a.png),url(b.png), 75%'],
     ['cross-fade(var(--images))', 'var(--images), 0.5'],
-    ['cross-fade(25% var(--images))', 'var(--images), 25%']
+    ['cross-fade(25% var(--images))', 'var(--images), 75%']
+  ]
+  for (let [value, args] of cases) {
+    let input = `a { -webkit-mask-image: ${value}; }`
+    let result = postcss([compiler]).process(input)
+
+    equal(result.css, `a { -webkit-mask-image: -webkit-cross-fade(${args}); }`)
+  }
+})
+
+test('moves cross-fade() percentages next to images to the end', () => {
+  let cases = [
+    ['cross-fade(url(a.png) 25%, url(b.png))', 'url(a.png), url(b.png), 75%'],
+    ['cross-fade(url(a.png) 0%, url(b.png))', 'url(a.png), url(b.png), 100%'],
+    ['cross-fade(url(a.png), url(b.png) 75%)', 'url(a.png), url(b.png), 75%'],
+    ['cross-fade(url(a.png), 75% url(b.png))', 'url(a.png), url(b.png), 75%'],
+    ['cross-fade(url(a.png), url(b.png) .41)', 'url(a.png), url(b.png), .41'],
+    [
+      'cross-fade(25% url(a.png), url(b.png) 75%)',
+      'url(a.png), url(b.png), 75%'
+    ],
+    [
+      'cross-fade(url(a.png) /* a */ 25%, url(b.png))',
+      'url(a.png) /* a */, url(b.png), 75%'
+    ]
   ]
   for (let [value, args] of cases) {
     let input = `a { -webkit-mask-image: ${value}; }`
@@ -1128,6 +1539,21 @@ test('ignores modern direction', () => {
 
 test('supports overscroll-behavior', () => {
   check('overscroll-behavior')
+})
+
+test('warns on different overscroll-behavior values for each axis', () => {
+  let result = postcss([overscroller]).process(
+    'a { overscroll-behavior: auto contain }',
+    { from: undefined }
+  )
+  equal(result.css, 'a { overscroll-behavior: auto contain }')
+  equal(
+    result.warnings().map(i => i.text),
+    [
+      '-ms-scroll-chaining does not support different ' +
+        'overscroll-behavior values for each axis'
+    ]
+  )
 })
 
 test('supports print-color-adjust', () => {
@@ -1249,7 +1675,7 @@ test('skips old webkit gradients with color hints', () => {
     let result = postcss([gradienter]).process(input)
 
     equal(result.css.includes('-webkit-gradient('), false)
-    equal(result.css.includes('-webkit-linear-gradient('), true)
+    equal(result.css.includes('-webkit-linear-gradient('), false)
     equal(result.css.includes(value), true)
   }
 })
@@ -1278,7 +1704,7 @@ test('skips old webkit gradients when a background layer has a color hint', () =
 
     equal(result.css.includes('-webkit-gradient('), false)
     equal(result.css.includes(value), true)
-    equal(result.css.includes('-webkit-linear-gradient('), true)
+    equal(result.css.includes('-webkit-linear-gradient('), false)
   }
 })
 
@@ -1316,13 +1742,13 @@ test('does not warn about gradients without color hints', () => {
   }
 })
 
-test('does not warn about color hints without old webkit', () => {
+test('warns about color hints in prefixed webkit gradients', () => {
   let instance = autoprefixer({ overrideBrowserslist: ['Chrome 25'] })
   let input = 'a { background: linear-gradient(red, 30%, blue) }'
   let result = postcss([instance]).process(input)
 
-  equal(result.css.includes('-webkit-linear-gradient('), true)
-  equal(result.warnings().length, 0)
+  equal(result.css.includes('-webkit-linear-gradient('), false)
+  equal(result.warnings().length, 1)
 })
 
 test('does not throw on empty or malformed gradient arguments', () => {
@@ -1491,6 +1917,33 @@ test('supports grid autoplacement', () => {
       'autoprefixer: <css input>:64:3: Autoplacement does not work ' +
         'without grid-template-rows property',
       'autoprefixer: <css input>:65:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used or both rows and columns have been ' +
+        'declared and cells have not been ' +
+        'manually placed inside the explicit grid'
+    ]
+  )
+})
+
+test('warns on unsupported grid gap longhands', () => {
+  let input = read('grid-gap-warning')
+  let output = read('grid-gap-warning.out')
+  let result = postcss([prefixer('grid')]).process(input)
+  equal(result.css, output)
+
+  equal(
+    result.warnings().map(i => i.toString()),
+    [
+      'autoprefixer: <css input>:5:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used',
+      'autoprefixer: <css input>:6:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used',
+      'autoprefixer: <css input>:11:3: Autoplacement does not work ' +
+        'without grid-template-rows property',
+      'autoprefixer: <css input>:12:3: grid-gap only works if grid-temp' +
+        'late(-areas) is being used or both rows and columns have been ' +
+        'declared and cells have not been ' +
+        'manually placed inside the explicit grid',
+      'autoprefixer: <css input>:13:3: grid-gap only works if grid-temp' +
         'late(-areas) is being used or both rows and columns have been ' +
         'declared and cells have not been ' +
         'manually placed inside the explicit grid'
