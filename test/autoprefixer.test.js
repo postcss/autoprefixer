@@ -468,6 +468,73 @@ test('does not prefix grouping rules with different prefixes twice', () => {
   equal(postcss([plugin]).process(once, { from: undefined }).css, once)
 })
 
+test('adds hack prefixes to @supports once', () => {
+  let css = '@supports (color-adjust: exact) { a { color-adjust: exact } }'
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    '@supports ((-webkit-print-color-adjust: exact) or (color-adjust: exact)) ' +
+      '{ a { -webkit-print-color-adjust: exact; color-adjust: exact } }'
+  )
+})
+
+test('keeps @supports with already added hack prefixes', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  for (let params of [
+    '(-webkit-print-color-adjust:exact) or (color-adjust:exact)',
+    '(color-adjust: exact) or (-webkit-print-color-adjust: exact)',
+    '(-webkit-print-color-adjust: exact) or (a: b) or (color-adjust: exact)',
+    '(a: b) or (color-adjust: exact) or (-webkit-print-color-adjust: exact)'
+  ]) {
+    let css = `@supports ${params} { a { color-adjust: exact } }`
+    equal(
+      postcss([plugin]).process(css, { from: undefined }).css,
+      `@supports ${params} { a { -webkit-print-color-adjust: exact; color-adjust: exact } }`
+    )
+  }
+})
+
+test('adds hack prefixes to @supports after another condition', () => {
+  let css =
+    '@supports (color-adjust: exact) and (-webkit-print-color-adjust: exact) ' +
+    '{ a { color-adjust: exact } }'
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    '@supports ((-webkit-print-color-adjust: exact) or (color-adjust: exact)) ' +
+      'and (-webkit-print-color-adjust: exact) ' +
+      '{ a { -webkit-print-color-adjust: exact; color-adjust: exact } }'
+  )
+})
+
+test('does not nest @supports on multiple runs with hack prefixes', () => {
+  let cases = [
+    [
+      'Chrome 100',
+      '@supports (color-adjust: exact) { a { color-adjust: exact } }'
+    ],
+    [
+      'Safari 10',
+      '@supports (text-decoration-skip-ink: auto) { a { text-decoration-skip-ink: auto } }'
+    ],
+    [
+      'Chrome 100',
+      '@supports not (color-adjust: exact) and (display: grid) { a { color-adjust: exact } }'
+    ],
+    [
+      'Chrome 100',
+      '@supports (-webkit-print-color-adjust:exact) or (color-adjust:exact) { a { color-adjust: exact } }'
+    ]
+  ]
+  for (let [browser, css] of cases) {
+    let plugin = autoprefixer({ overrideBrowserslist: [browser] })
+    let once = postcss([plugin]).process(css, { from: undefined }).css
+    let twice = postcss([plugin]).process(once, { from: undefined }).css
+    equal(twice, once)
+    equal(postcss([plugin]).process(twice, { from: undefined }).css, once)
+  }
+})
+
 test('does not read colons in attributes or escapes as pseudos', () => {
   let css = '[title="a:-b-c"], .md\\:flex, .c:read-only { color: red }'
   let plugin = autoprefixer({ overrideBrowserslist: ['Firefox 70'] })
