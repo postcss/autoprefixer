@@ -1076,6 +1076,15 @@ test('fixes break properties', () => {
   check('multicolumn')
 })
 
+test('does not add -moz- break properties for KaiOS', () => {
+  let css = 'a { columns: 2; break-inside: avoid }'
+  let plugin = autoprefixer({ overrideBrowserslist: ['KaiOS 2.5'] })
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { -moz-columns: 2; columns: 2; break-inside: avoid }'
+  )
+})
+
 test('ignores some 3D transforms', () => {
   check('3d-transform')
 })
