@@ -1083,6 +1083,11 @@ test('does not add -moz- break properties for KaiOS', () => {
     postcss([plugin]).process(css, { from: undefined }).css,
     'a { -moz-columns: 2; columns: 2; break-inside: avoid }'
   )
+  css = 'a { -moz-column-break-inside: avoid; break-inside: avoid }'
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    'a { break-inside: avoid }'
+  )
 })
 
 test('ignores some 3D transforms', () => {
