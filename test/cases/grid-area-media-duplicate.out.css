@@ -1,0 +1,57 @@
+.grid {
+  grid-template-areas: "a a";
+}
+
+.grid--reverse {
+  grid-template-areas: "a a";
+}
+
+.main {
+  -ms-grid-row: 1;
+  -ms-grid-column: 1;
+  -ms-grid-column-span: 2;
+  grid-area: a;
+}
+
+.grid--reverse > .main {
+  -ms-grid-row: 1;
+  -ms-grid-column: 1;
+  -ms-grid-column-span: 2;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-areas: "a b";
+  }
+
+  .grid--reverse {
+    grid-template-areas: "b a";
+  }
+
+  .item {
+    grid-area: b;
+  }
+  .main {
+    -ms-grid-row: 1;
+    -ms-grid-column: 1;
+    -ms-grid-column-span: 1;
+  }
+
+  .grid--reverse > .main {
+    -ms-grid-row: 1;
+    -ms-grid-column: 2;
+    -ms-grid-column-span: 1;
+  }
+}
+
+@media (min-width: 600px) {
+  .item {
+    -ms-grid-row: 1;
+    -ms-grid-column: 2;
+  }
+
+  .grid--reverse > .item {
+    -ms-grid-row: 1;
+    -ms-grid-column: 1;
+  }
+}

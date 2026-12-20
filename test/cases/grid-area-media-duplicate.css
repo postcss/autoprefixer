@@ -1,0 +1,25 @@
+.grid {
+  grid-template-areas: "a a";
+}
+
+.grid--reverse {
+  grid-template-areas: "a a";
+}
+
+.main {
+  grid-area: a;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-areas: "a b";
+  }
+
+  .grid--reverse {
+    grid-template-areas: "b a";
+  }
+
+  .item {
+    grid-area: b;
+  }
+}

@@ -2003,6 +2003,41 @@ test('should preserve @media rules with grid-area', () => {
   equal(result.css, output)
 })
 
+test('scopes duplicate grid areas introduced in a media query', () => {
+  check('grid-area-media-duplicate', grider)
+})
+
+test('checks new areas against other grids regardless of rule order', () => {
+  let input = `
+    .grid { grid-template-areas: "a"; }
+    .alt { grid-template-areas: "a"; }
+    @media (min-width: 600px) {
+      .alt { grid-template-areas: "b a c"; }
+      .grid { grid-template-areas: "a b"; }
+    }
+    @media (min-width: 900px) {
+      .alt { grid-template-areas: "c b a"; }
+    }
+    .main { grid-area: a; }
+    .shared { grid-area: b; }
+    .unique { grid-area: c; }
+  `
+  let result = postcss([grider]).process(input)
+  let selectors = []
+  result.root.walkDecls('-ms-grid-column', decl => {
+    if (!decl.parent.selector.includes('.main')) {
+      selectors.push(decl.parent.selector)
+    }
+  })
+  equal(selectors, [
+    '.alt > .shared',
+    '.shared',
+    '.unique',
+    '.alt > .shared',
+    '.unique'
+  ])
+})
+
 test('should merge complex duplicate grid-area rules successfully', () => {
   let input = read('grid-areas-duplicate-complex')
   let output = read('grid-areas-duplicate-complex.out')
