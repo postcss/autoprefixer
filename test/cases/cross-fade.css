@@ -34,6 +34,10 @@ h3 {
   background-image: cross-fade(url(hero-1.png), url(hero-2.png)), url(bg.png);
 }
 
+.compact {
+  background-image: cross-fade(url(a),url(b)),url(c),cross-fade(25% url(d),url(e));
+}
+
 .comment {
   background-image: cross-fade(url(hero-1.png) /* first */, url(hero-2.png));
 }
