@@ -822,6 +822,42 @@ test('sets browserslist environment', () => {
   equal(processor.process(input, { from }).css, output)
 })
 
+test('reports browserslist config as a dependency', () => {
+  let from = join(__dirname, 'cases/config/test.css')
+  let result = postcss([autoprefixer]).process('a { display: flex }', { from })
+  equal(
+    result.messages.filter(i => i.type === 'dependency'),
+    [
+      {
+        file: join(__dirname, 'cases/config/browserslist'),
+        parent: from,
+        plugin: 'autoprefixer',
+        type: 'dependency'
+      }
+    ]
+  )
+})
+
+test('reports the config file of each project with same browsers', () => {
+  let plugin = autoprefixer()
+  let files = ['cases/config/test.css', 'cases/config-copy/test.css'].map(i => {
+    let from = join(__dirname, i)
+    let result = postcss([plugin]).process('a { display: flex }', { from })
+    return result.messages.map(message => message.file)
+  })
+  equal(files, [
+    [join(__dirname, 'cases/config/browserslist')],
+    [join(__dirname, 'cases/config-copy/browserslist')]
+  ])
+})
+
+test('does not report config file for explicit browsers', () => {
+  let from = join(__dirname, 'cases/config/test.css')
+  let plugin = autoprefixer({ overrideBrowserslist: ['chrome 25'] })
+  let result = postcss([plugin]).process('a { display: flex }', { from })
+  equal(result.messages, [])
+})
+
 test('takes values from other PostCSS plugins', () => {
   function plugin(root) {
     root.walkDecls(i => {
@@ -1743,7 +1779,8 @@ test('skips old webkit gradients with color hints', () => {
 })
 
 test('keeps old webkit gradients with ordinary color stops', () => {
-  let input = 'a { background: linear-gradient(to top, rgba(0,0,0,0.5) 10%, ' +
+  let input =
+    'a { background: linear-gradient(to top, rgba(0,0,0,0.5) 10%, ' +
     'hsl(0,50%,50%) 30%, blue 90%); }'
   let result = postcss([gradienter]).process(input)
 

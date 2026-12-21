@@ -40,7 +40,7 @@
     "test": "pnpm run /^test:/"
   },
   "dependencies": {
-    "browserslist": "^4.29.6",
+    "browserslist": "^4.30.0",
     "caniuse-lite": "^1.0.30001834",
     "fraction.js": "^5.3.4",
     "picocolors": "^1.1.1",
