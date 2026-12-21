@@ -308,10 +308,11 @@ f(prefixMulticolumns, browsers => {
     }
   )
 
-  let noff = browsers.filter(i => !/firefox/.test(i))
+  let noff = browsers.filter(i => !/firefox|kaios/.test(i))
   prefix(['break-before', 'break-after', 'break-inside'], {
     browsers: noff,
-    feature: 'multicolumn'
+    feature: 'multicolumn',
+    mistakes: ['-moz-']
   })
 })
 
