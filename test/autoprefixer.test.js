@@ -1130,6 +1130,24 @@ test('supports mask-composite', () => {
   check('mask-composite')
 })
 
+test('ignores prefixes inside urls and custom property names', () => {
+  let svg = `"data:image/svg+xml,<svg style='-ms-transform: none; -o-x: y'/>"`
+  let values = [
+    'url(logo-ms-teams.svg)',
+    `url(${svg})`,
+    'var(--a), var(--icon-ms-teams)'
+  ]
+  for (let value of values) {
+    let result = postcss([
+      autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
+    ]).process(`a { mask-image: ${value} }`, { from: undefined })
+    equal(
+      result.css,
+      `a { -webkit-mask-image: ${value}; mask-image: ${value} }`
+    )
+  }
+})
+
 test('supports mask-position-x and mask-position-y', () => {
   check('mask-position')
 })
