@@ -1895,6 +1895,28 @@ test('supports text-emphasis', () => {
   )
 })
 
+test('scales numeric grid placement for grid-gap', () => {
+  check('grid-gap-placements', grider)
+})
+
+test('does not scale grid placement without gap tracks', () => {
+  let input =
+    '.grid{display:grid;grid-gap:20px;grid-template-columns:1fr 1fr}' +
+    '.grid .item{grid-column:2 / span 2}'
+  let instance = autoprefixer({
+    grid: true,
+    overrideBrowserslist: ['IE 11']
+  })
+  let result = postcss([instance]).process(input)
+  equal(
+    result.css,
+    '.grid{display:-ms-grid;display:grid;grid-gap:20px;' +
+      '-ms-grid-columns:1fr 1fr;grid-template-columns:1fr 1fr}' +
+      '.grid .item{-ms-grid-column:2;-ms-grid-column-span:2;' +
+      'grid-column:2 / span 2}'
+  )
+})
+
 test('supports grid layout', () => {
   let input = read('grid')
   let output = read('grid.out')
