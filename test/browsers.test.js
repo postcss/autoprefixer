@@ -12,6 +12,8 @@ test('returns prefixes by default data', () => {
 test('finds possible prefix', () => {
   is(Browsers.withPrefix('1 -o-calc(1)'), true)
   is(Browsers.withPrefix('1 calc(1)'), false)
+  is(Browsers.withPrefix('url(a-o-b.png)'), false)
+  is(Browsers.withPrefix('url(a-o-b.png), -o-calc(1)'), true)
 })
 
 test('allows to select no browsers', () => {
