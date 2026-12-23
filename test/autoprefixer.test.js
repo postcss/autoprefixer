@@ -1738,6 +1738,14 @@ test('skips old webkit gradient for CSS variables', () => {
   equal(result.css.includes('-webkit-linear-gradient('), true)
 })
 
+test('preserves mixed-case variables in prefixed gradients', () => {
+  let value = 'linear-gradient(VaR(--BrandStops))'
+  let result = postcss([gradienter]).process(`a { background: ${value}; }`)
+
+  equal(result.css.includes('-webkit-gradient('), false)
+  equal(result.css.includes(`-webkit-${value}`), true)
+})
+
 test('skips old webkit gradients with color hints', () => {
   let values = [
     'linear-gradient(red 10%, 30%, blue 90%)',
