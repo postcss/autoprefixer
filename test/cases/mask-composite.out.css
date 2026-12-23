@@ -42,3 +42,27 @@ a {
   mask: url(full.png);
   mask-composite: exclude;
 }
+
+a {
+  -webkit-mask: url(image.png), url(image.png), url(image.png);
+  -webkit-mask-composite: source-over, xor;
+          mask: url(image.png), url(image.png) exclude, url(image.png);
+}
+
+a {
+  -webkit-mask: url(image.png), url(image.png), url(image.png);
+  -webkit-mask-composite: xor, source-over;
+          mask: url(image.png) exclude, url(image.png), url(image.png);
+}
+
+a {
+  -webkit-mask: url(image.png) content-box, url(image.png);
+  -webkit-mask-composite: xor;
+          mask: url(image.png) exclude content-box, url(image.png);
+}
+
+a {
+  -webkit-mask: url(image.png), url(image.png);
+  -webkit-mask-composite: xor;
+          mask: exclude url(image.png), url(image.png) add;
+}

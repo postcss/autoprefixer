@@ -34,3 +34,19 @@ a {
   mask: url(full.png);
   mask-composite: exclude;
 }
+
+a {
+  mask: url(image.png), url(image.png) exclude, url(image.png);
+}
+
+a {
+  mask: url(image.png) exclude, url(image.png), url(image.png);
+}
+
+a {
+  mask: url(image.png) exclude content-box, url(image.png);
+}
+
+a {
+  mask: exclude url(image.png), url(image.png) add;
+}
