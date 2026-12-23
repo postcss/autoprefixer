@@ -281,3 +281,12 @@ div {
   background: -o-linear-gradient(351.634deg, white, black);
   background: linear-gradient(8rad, white, black);
 }
+
+.position-only {
+  background: -webkit-radial-gradient(10% 30%, white, black);
+  background: -o-radial-gradient(10% 30%, white, black);
+  background: radial-gradient(at 10% 30%, white, black);
+  background: -webkit-repeating-radial-gradient(top left, red, blue 10px);
+  background: -o-repeating-radial-gradient(top left, red, blue 10px);
+  background: repeating-radial-gradient(AT top left, red, blue 10px);
+}
