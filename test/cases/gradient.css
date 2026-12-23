@@ -161,3 +161,8 @@ div {
 .wrap-rad {
   background: linear-gradient(8rad, white, black);
 }
+
+.position-only {
+  background: radial-gradient(at 10% 30%, white, black);
+  background: repeating-radial-gradient(AT top left, red, blue 10px);
+}
