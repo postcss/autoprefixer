@@ -53,6 +53,33 @@ test('ignores prefixes without changes', () => {
   equal(css.toString(), 'a { prop: v }')
 })
 
+test('ignores prefixed value with comments', () => {
+  let cases = [
+    [
+      'a { width: -ms-calc(1px /* keep */ + 2em); ' +
+        'width: calc(1px /* keep */ + 2em) }',
+      '-ms-calc(1px /* keep */ + 2em)'
+    ],
+    [
+      'a { width: -ms-calc(1px + 2em /* keep */); width: calc(1px + 2em) }',
+      '-ms-calc(1px + 2em)'
+    ],
+    [
+      'a { width: -ms-calc(1px + 2em); width: calc(1px + 2em /* keep */) }',
+      '-ms-calc(1px + 2em /* keep */)'
+    ]
+  ]
+  for (let [input, prefixed] of cases) {
+    let css = parse(input)
+    let width = css.first.last
+
+    width._autoprefixerValues = { '-ms-': prefixed }
+    Value.save(prefixes, width)
+
+    equal(css.toString(), input)
+  }
+})
+
 test('checks value in string', () => {
   let css = parse(
     'a { 0: calc(1px + 1em); ' +
