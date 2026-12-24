@@ -58,7 +58,7 @@ div {
 }
 
 .direction {
-  background: -webkit-gradient(linear, left top, right bottom, from(black), color-stop(rgba(0, 0, 0, 0.5)), to(white));
+  background: -webkit-gradient(linear, left top, right bottom, from(black), color-stop(50%, rgba(0, 0, 0, 0.5)), to(white));
   background: -webkit-linear-gradient(top left, black, rgba(0, 0, 0, 0.5), white);
   background: -o-linear-gradient(top left, black, rgba(0, 0, 0, 0.5), white);
   background: linear-gradient(top left, black, rgba(0, 0, 0, 0.5), white);
