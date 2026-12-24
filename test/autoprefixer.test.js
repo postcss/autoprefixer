@@ -1461,6 +1461,30 @@ test('translates uppercase grid-row, grid-column and grid-area spans', () => {
   )
 })
 
+test('does not add invalid grid spans', () => {
+  let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
+  let cases = [
+    ['grid-column: 5 / 2', '-ms-grid-column: 2; -ms-grid-column-span: 3; '],
+    [
+      'grid-area: 3 / 4 / 1 / 2',
+      '-ms-grid-row: 1; -ms-grid-row-span: 2; ' +
+        '-ms-grid-column: 2; -ms-grid-column-span: 2; '
+    ],
+    ['grid-column-end: -1', ''],
+    ['grid-column-end: auto', ''],
+    ['grid-column-end: 1', ''],
+    ['grid-column-end: 3', '-ms-grid-column-span: 2; ']
+  ]
+  for (let [decl, prefixed] of cases) {
+    let start = decl.includes('-end') ? 'grid-column-start: 1; ' : ''
+    let result = postcss([plugin]).process(`a { ${start}${decl} }`, {
+      from: undefined
+    })
+    let prefixedStart = start && `-ms-grid-column: 1; ${start}`
+    equal(result.css, `a { ${prefixedStart}${prefixed}${decl} }`)
+  }
+})
+
 test('handles uppercase span on grid start and end properties', () => {
   let plugin = autoprefixer({ grid: true, overrideBrowserslist: ['ie 11'] })
   let css =
