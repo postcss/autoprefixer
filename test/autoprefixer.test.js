@@ -1773,6 +1773,51 @@ test('keeps old webkit gradients with ordinary color stops', () => {
   )
 })
 
+test('splits color stops with two positions in prefixed gradients', () => {
+  let instance = autoprefixer({
+    overrideBrowserslist: ['Chrome 5', 'Chrome 25', 'Firefox 15'],
+    cascade: false
+  })
+  let cases = [
+    [
+      'linear-gradient(to right, red 0 50%, rgba(0, 0, 0, 0.5) 50% 100%)',
+      '-webkit-gradient(linear, left top, right top, color-stop(0, red), ' +
+        'color-stop(50%, red), color-stop(50%, rgba(0, 0, 0, 0.5)), ' +
+        'to(rgba(0, 0, 0, 0.5)))',
+      '-webkit-linear-gradient(left, red 0, red 50%, ' +
+        'rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.5) 100%)',
+      '-moz-linear-gradient(left, red 0, red 50%, ' +
+        'rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.5) 100%)'
+    ],
+    [
+      'repeating-linear-gradient(red 0 10px, blue 10px calc(10px + 1em))',
+      '-webkit-repeating-linear-gradient(red 0, red 10px, blue 10px, ' +
+        'blue -webkit-calc(10px + 1em))',
+      '-moz-repeating-linear-gradient(red 0, red 10px, blue 10px, ' +
+        'blue -moz-calc(10px + 1em))'
+    ],
+    [
+      'radial-gradient(ellipse 10px 20px at top, red 0 10%, blue)',
+      '-webkit-radial-gradient(top, ellipse 10px 20px, red 0, red 10%, blue)',
+      '-moz-radial-gradient(top, ellipse 10px 20px, red 0, red 10%, blue)'
+    ],
+    [
+      'radial-gradient(ellipse 10px 20px, red, blue)',
+      '-webkit-radial-gradient(ellipse 10px 20px, red, blue)',
+      '-moz-radial-gradient(ellipse 10px 20px, red, blue)'
+    ]
+  ]
+  for (let [value, ...prefixed] of cases) {
+    let input = `a { background: ${value} }`
+    let result = postcss([instance]).process(input, { from: undefined })
+
+    equal(
+      result.root.first.nodes.map(i => i.value),
+      [...prefixed, value]
+    )
+  }
+})
+
 test('skips old webkit gradients when a background layer has a color hint', () => {
   let values = [
     'linear-gradient(red, blue), linear-gradient(red, 30%, blue)',
