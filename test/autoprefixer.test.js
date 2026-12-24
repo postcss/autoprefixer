@@ -535,6 +535,76 @@ test('does not nest @supports on multiple runs with hack prefixes', () => {
   }
 })
 
+test('does not duplicate prefixed values on multiple runs with comments', () => {
+  let cases = [
+    [
+      {},
+      'a { background-image: image-set("small.png" /* keep */ 1x, ' +
+        'url("logo.png") 2x) }',
+      'a { background-image: -webkit-image-set(url("small.png") ' +
+        '/* keep */ 1x, url("logo.png") 2x); background-image: ' +
+        'image-set("small.png" /* keep */ 1x, url("logo.png") 2x) }'
+    ],
+    [
+      {},
+      'a { background-image: cross-fade(url(hero-1.png) /* first */, ' +
+        'url(hero-2.png)) }',
+      'a { background-image: -webkit-cross-fade(url(hero-1.png) ' +
+        '/* first */, url(hero-2.png), 0.5); background-image: ' +
+        'cross-fade(url(hero-1.png) /* first */, url(hero-2.png)) }'
+    ],
+    [
+      { overrideBrowserslist: ['Chrome 25'] },
+      'a { background: linear-gradient(red /* mid */, blue) }',
+      'a { background: -webkit-linear-gradient(red /* mid */, blue); ' +
+        'background: linear-gradient(red /* mid */, blue) }'
+    ],
+    [
+      { overrideBrowserslist: ['Chrome 25'] },
+      'a { height: calc(100% /* keep */ - 10px) }',
+      'a { height: -webkit-calc(100% /* keep */ - 10px); ' +
+        'height: calc(100% /* keep */ - 10px) }'
+    ],
+    [
+      {},
+      'a { background-image: image-set("a.png" 1x) /* tail */; }',
+      'a { background-image: -webkit-image-set(url("a.png") 1x) /* tail */; ' +
+        'background-image: image-set("a.png" 1x) /* tail */; }'
+    ]
+  ]
+  for (let [opts, css, output] of cases) {
+    let plugin = autoprefixer(opts)
+    let once = postcss([plugin]).process(css, { from: undefined }).css
+    equal(once, output)
+    let twice = postcss([plugin]).process(once, { from: undefined }).css
+    equal(twice, once)
+    equal(postcss([plugin]).process(twice, { from: undefined }).css, once)
+  }
+})
+
+test('does not treat comment-like text in strings or urls as comments', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 25'] })
+  let cases = [
+    [
+      'a { background-image: -webkit-image-set(url("ab.png") 1x); ' +
+        'background-image: image-set("a/*x*/b.png" 1x) }',
+      'a { background-image: -webkit-image-set(url("ab.png") 1x); ' +
+        'background-image: -webkit-image-set(url("a/*x*/b.png") 1x); ' +
+        'background-image: image-set("a/*x*/b.png" 1x) }'
+    ],
+    [
+      'a { background-image: -webkit-image-set(url(ab.png) 1x); ' +
+        'background-image: image-set(url(a/*x*/b.png) 1x) }',
+      'a { background-image: -webkit-image-set(url(ab.png) 1x); ' +
+        'background-image: -webkit-image-set(url(a/*x*/b.png) 1x); ' +
+        'background-image: image-set(url(a/*x*/b.png) 1x) }'
+    ]
+  ]
+  for (let [css, output] of cases) {
+    equal(postcss([plugin]).process(css, { from: undefined }).css, output)
+  }
+})
+
 test('does not read colons in attributes or escapes as pseudos', () => {
   let css = '[title="a:-b-c"], .md\\:flex, .c:read-only { color: red }'
   let plugin = autoprefixer({ overrideBrowserslist: ['Firefox 70'] })
@@ -767,6 +837,8 @@ test('prevents doubling prefixes', () => {
     let output = read(i + '.out')
     let result = processor.process(processor.process(input)).css
     equal(universalizer(result), universalizer(output))
+    let serialized = processor.process(processor.process(input).css).css
+    equal(universalizer(serialized), universalizer(output))
   }
 })
 
