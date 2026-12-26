@@ -1972,7 +1972,7 @@ test('skips old webkit gradients when a background layer has a color hint', () =
   }
 })
 
-test('warns about color hints in old webkit gradients', () => {
+test('warns about color hints in old WebKit and Opera gradients', () => {
   let values = [
     'linear-gradient(red 10%, 30%, blue 90%)',
     'linear-gradient(red, calc(20% + 10%), blue)',
@@ -1986,7 +1986,9 @@ test('warns about color hints in old webkit gradients', () => {
       result.warnings().map(i => i.toString()),
       [
         'autoprefixer: <css input>:1:5: Gradient color hints are not ' +
-          'supported by old WebKit'
+          'supported by old WebKit',
+        'autoprefixer: <css input>:1:5: Gradient color hints are not ' +
+          'supported by old Opera'
       ]
     )
   }
