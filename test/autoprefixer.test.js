@@ -1876,6 +1876,22 @@ test('adds missing positions to old webkit color stops', () => {
   equal(old('red, lime, blue calc(100% - 1em)'), null)
 })
 
+test('skips old webkit gradients with length stops', () => {
+  let cases = [
+    'red 2em, blue',
+    'red, lime 2rem, blue',
+    'red, blue 2vw',
+    'red 0em, blue',
+    'red, blue calc(10% + 1em)'
+  ]
+  for (let stops of cases) {
+    let input = `a { background: linear-gradient(${stops}); }`
+    let result = postcss([gradienter]).process(input).css
+    equal(result.includes('-webkit-gradient('), false)
+    equal(result.includes('-webkit-linear-gradient('), true)
+  }
+})
+
 test('skips old webkit gradients with color hints', () => {
   let values = [
     'linear-gradient(red 10%, 30%, blue 90%)',
