@@ -1298,6 +1298,25 @@ test('prefixes transition properties regardless of case', () => {
   equal(result.warnings().length, 1)
 })
 
+test('prefixes a transition next to a custom property', () => {
+  let processor = postcss([
+    autoprefixer({ overrideBrowserslist: ['Safari 17.4'] })
+  ])
+  let cases = [
+    ['transition', '--Progress 1s', 'backdrop-filter 2s'],
+    ['transition-property', '--Progress', 'backdrop-filter']
+  ]
+  for (let [prop, custom, target] of cases) {
+    let value = `${custom}, ${target}`
+    let input = `a{${prop}:${value}}`
+    let output =
+      `a{${prop}:${custom}, -webkit-${target};${prop}:${value};` +
+      `${prop}:${value}, -webkit-${target}}`
+    equal(processor.process(input, { from: undefined }).css, output)
+    equal(processor.process(output, { from: undefined }).css, output)
+  }
+})
+
 test('finds transition property in any position', () => {
   let instance = autoprefixer({ overrideBrowserslist: ['Safari 6'] })
   let values = [
