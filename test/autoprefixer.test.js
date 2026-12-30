@@ -1298,6 +1298,29 @@ test('prefixes transition properties regardless of case', () => {
   equal(result.warnings().length, 1)
 })
 
+test('finds transition property in any position', () => {
+  let instance = autoprefixer({ overrideBrowserslist: ['Safari 6'] })
+  let values = [
+    '.3s PROP',
+    '+.3s PROP',
+    '1s ease PROP',
+    '1s -.5s PROP',
+    'ease-in-out 1s PROP',
+    'cubic-bezier(0, 0, 1, 1) PROP 1s',
+    'var(--time) PROP',
+    'allow-discrete PROP 1s'
+  ]
+  for (let value of values) {
+    let origin = value.replace('PROP', 'transform')
+    let prefixed = value.replace('PROP', '-webkit-transform')
+    equal(
+      postcss([instance]).process(`a{transition:${origin}}`).css,
+      `a{-webkit-transition:${prefixed};transition:${prefixed};` +
+        `transition:${origin};transition:${origin}, ${prefixed}}`
+    )
+  }
+})
+
 test('removes outdated uppercase prefixed transition properties', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 100'] })
   let css = 'a { transition: -WEBKIT-TRANSFORM 1s, TRANSFORM 1s }'
