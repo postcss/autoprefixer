@@ -1935,6 +1935,30 @@ test('keeps old webkit gradients with ordinary color stops', () => {
   )
 })
 
+test('ignores comments before color stops in old webkit gradients', () => {
+  let cases = [
+    [
+      'linear-gradient(to right, /* start */ red, /* mid */ green 50%, /* end */ blue)',
+      '-webkit-gradient(linear, left top, right top, ' +
+        'from(red), color-stop(50%, green), to(blue))'
+    ],
+    [
+      'linear-gradient(to right, /* start */ red 10% 30%, blue)',
+      '-webkit-gradient(linear, left top, right top, ' +
+        'color-stop(10%, red), color-stop(30%, red), to(blue))'
+    ],
+    [
+      'linear-gradient(to right, red, /* empty */ , blue)',
+      '-webkit-gradient(linear, left top, right top, from(red), to(blue))'
+    ]
+  ]
+
+  for (let [value, expected] of cases) {
+    let result = postcss([gradienter]).process(`a { background: ${value}; }`)
+    equal(result.root.first.first.value, expected)
+  }
+})
+
 test('splits color stops with two positions in prefixed gradients', () => {
   let instance = autoprefixer({
     overrideBrowserslist: ['Chrome 5', 'Chrome 25', 'Firefox 15'],
