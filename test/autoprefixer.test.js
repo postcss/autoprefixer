@@ -535,6 +535,23 @@ test('does not nest @supports on multiple runs with hack prefixes', () => {
   }
 })
 
+test('does not mix prefixes in nested values on multiple runs', () => {
+  let plugin = autoprefixer({
+    overrideBrowserslist: ['Chrome 25', 'Firefox 14', 'Opera 12']
+  })
+  let input = 'a { background: linear-gradient(red calc(10% + 1px), blue) }'
+  let output =
+    'a { ' +
+    'background: -webkit-linear-gradient(red -webkit-calc(10% + 1px), blue); ' +
+    'background: -moz-linear-gradient(red -moz-calc(10% + 1px), blue); ' +
+    'background: -o-linear-gradient(red calc(10% + 1px), blue); ' +
+    'background: linear-gradient(red calc(10% + 1px), blue) }'
+  let once = postcss([plugin]).process(input, { from: undefined }).css
+  equal(once, output)
+  let twice = postcss([plugin]).process(once, { from: undefined }).css
+  equal(twice, once)
+})
+
 test('does not duplicate prefixed values on multiple runs with comments', () => {
   let cases = [
     [
