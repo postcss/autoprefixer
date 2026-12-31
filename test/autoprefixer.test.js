@@ -770,6 +770,19 @@ test('prefixes transition', () => {
   )
 })
 
+test('warns about transition lists regardless of declaration order', () => {
+  let processor = postcss([prefixer('transition')])
+  let prop = 'transition-property: color, filter'
+  let duration = 'transition-duration: 1s, 2s'
+  for (let input of [
+    `a { ${duration}; ${prop} }`,
+    `a { ${prop}; transition-delay: 0s; ${duration} }`
+  ]) {
+    let result = processor.process(input, { from: undefined })
+    equal(result.warnings().map(i => i.node.prop), ['transition-property'])
+  }
+})
+
 test('does not raise unnecessary warnings when prefixing transition', () => {
   check('transition-no-warning')
 })
