@@ -176,4 +176,28 @@ test('keeps selector() after another condition', () => {
   )
 })
 
+test('prefixes condition after selector()', () => {
+  let rule = { params: 'selector(::placeholder) and (c: b(1))' }
+  supports.process(rule)
+  equal(
+    rule.params,
+    'selector(::placeholder) and ((c: -moz-b(1)) or (c: b(1)))'
+  )
+})
+
+test('keeps conditions before selector() and other functions', () => {
+  equal(
+    rm('(-moz-a: 1) and selector(a) and (a: 1)'),
+    '(-moz-a: 1) and selector(a) and (a: 1)'
+  )
+  equal(
+    rm('(-moz-a: 1) and font-format(woff2) and (a: 1)'),
+    '(-moz-a: 1) and font-format(woff2) and (a: 1)'
+  )
+})
+
+test('removes only outdated condition before selector()', () => {
+  equal(rm('(-moz-a: 1) or selector(a) or (a: 1)'), 'selector(a) or (a: 1)')
+})
+
 test.run()
