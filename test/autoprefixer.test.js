@@ -618,15 +618,30 @@ test('prefixes resolution query', () => {
   check('resolution')
 })
 
+test('removes an obsolete ratio only when the standard feature is present', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['defaults'] })
+  let ratio = 'screen and (-webkit-min-device-pixel-ratio: 0)'
+  let standard = '(min-resolution: .001dpcm)'
+  let css = `@media ${ratio} and ${standard} { }\n@media ${ratio} { }`
+  equal(
+    postcss([plugin]).process(css, { from: undefined }).css,
+    `@media screen and ${standard} { }\n@media ${ratio} { }`
+  )
+})
+
 test('removes only duplicated resolution queries', () => {
   let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 109'] })
   let ratio = '(-webkit-min-device-pixel-ratio: 2)'
   let standard = '(min-resolution: 2dppx)'
+  let max = '(max-resolution: 3dppx)'
   let cases = [
     [`${ratio}, ${standard}`, standard],
-    [`${ratio} and ${standard}`, `${ratio} and ${standard}`],
+    [`${ratio} and ${standard}`, standard],
+    [`${standard} and ${ratio}`, standard],
+    [`(-webkit-max-device-pixel-ratio: 3) and ${max}`, max],
+    [`${ratio} and ${max}`, `${ratio} and ${max}`],
     [`${ratio} or ${standard}`, `${ratio} or ${standard}`],
-    [`${ratio} and ${standard}, print`, `${ratio} and ${standard}, print`]
+    [`${ratio} and ${standard}, print`, `${standard}, print`]
   ]
   for (let [params, output] of cases) {
     equal(
