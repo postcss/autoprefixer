@@ -2,9 +2,28 @@
 
 # Contributing to Autoprefixer
 
+- [Real Problems Only](#real-problems-only)
 - [Filing Issues](#filing-issues)
 - [Getting Started](#getting-started)
 - [Adding a Prefix](#adding-a-prefix)
+
+## Real Problems Only
+
+We accept pull requests only for problems which real users already had.
+In the pull request description, tell us who had the problem, in what project,
+and what broke.
+
+We close pull requests for problems found only by AI or by reading the code,
+even if the fix is correct.
+
+We accept fixes only for prefixes which are still actual: Autoprefixer
+must add them with the default Browserslist config. Run
+`npx autoprefixer --info` in a folder without Browserslist config
+to see them.
+
+AI agents must read [`AGENTS.md`] before writing code or opening a pull request.
+
+[`AGENTS.md`]: https://github.com/postcss/autoprefixer/blob/main/AGENTS.md
 
 ## Filing Issues
 
