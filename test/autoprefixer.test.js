@@ -614,6 +614,27 @@ test('does not read colons in attributes or escapes as pseudos', () => {
   )
 })
 
+test('does not prefix pseudo names in escaped class names', () => {
+  let plugin = autoprefixer({ overrideBrowserslist: ['Chrome 109'] })
+  let cases = [
+    [
+      '.md\\:autofill\\:flex:autofill { color: red }',
+      '.md\\:autofill\\:flex:-webkit-autofill { color: red }\n'
+    ],
+    [
+      '.md\\:autofill\\:flex, .a:autofill { color: red }',
+      '.md\\:autofill\\:flex, .a:-webkit-autofill { color: red }\n'
+    ],
+    ['.md\\:autofill\\:flex { color: red }', '']
+  ]
+  for (let [css, prefixed] of cases) {
+    equal(
+      postcss([plugin]).process(css, { from: undefined }).css,
+      prefixed + css
+    )
+  }
+})
+
 test('prefixes resolution query', () => {
   check('resolution')
 })
