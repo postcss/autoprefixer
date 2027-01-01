@@ -1414,6 +1414,26 @@ test('converts flexbox values for old specs regardless of case', () => {
   )
 })
 
+test('preserves CSS-wide keywords in flex-flow for the 2009 spec', () => {
+  let plugin = autoprefixer({
+    cascade: false,
+    overrideBrowserslist: ['Safari 5']
+  })
+  for (let keyword of ['inherit', 'initial', 'unset', 'INHERIT']) {
+    let css = 'a { flex-flow: ' + keyword + ' }'
+    equal(
+      postcss([plugin]).process(css, { from: undefined }).css,
+      'a { -webkit-box-orient: ' +
+        keyword +
+        '; -webkit-box-direction: ' +
+        keyword +
+        '; flex-flow: ' +
+        keyword +
+        ' }'
+    )
+  }
+})
+
 test('converts hack values regardless of case', () => {
   let plugin = autoprefixer({
     overrideBrowserslist: ['IE 10', 'Chrome 50', 'Firefox 40', 'Safari 8']
